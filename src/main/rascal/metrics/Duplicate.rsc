@@ -13,6 +13,7 @@ import util::Math;
 public int duplicationRank = 0;
 public real duplicationPercent = 0.0;
 public int redundantLines = 0;
+public int consideredLines = 0;
 
 private int BLOCK_SIZE = 6;
 
@@ -24,6 +25,7 @@ private bool skipHeaderLine(str cleanLine) =
 // A line (fileIdx, lineIdx) is counted as duplicated if it belongs to at least one contiguous
 // block of 6 clean code lines that occurs more than once across the codebase.
 public int calculateDuplicationFromLines(list[list[str]] fileLinesList) {
+    consideredLines = 0;
     if (isEmpty(fileLinesList)) {
         redundantLines = 0;
         return 0;
@@ -35,6 +37,7 @@ public int calculateDuplicationFromLines(list[list[str]] fileLinesList) {
     for (int fIdx <- [0 .. size(fileLinesList)]) {
         list[str] filteredLines = [line | str line <- fileLinesList[fIdx], !skipHeaderLine(line)];
         int numLines = size(filteredLines);
+        consideredLines += numLines;
 
         int startIdx = 0;
         while (startIdx + BLOCK_SIZE <= numLines) {

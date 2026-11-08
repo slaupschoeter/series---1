@@ -62,7 +62,7 @@ public void analyzeProject(loc projectLocation, str projectName) {
     println("\n--- 2. Unit Size ---");
     calculateUnitSizes(asts);
     map[str, int] usMetrics = getUnitSizeMetrics();
-    map[str, int] usProfile = getUnitSizeRiskProfile();
+    map[str, int] usProfile = getUnitSizeLocRiskProfile();
     int usRank = getUnitSizeRank();
     int totalUnits = totalRiskUnits(usMetrics);
     println("Total Concrete Units: <totalUnits>");
@@ -83,8 +83,8 @@ public void analyzeProject(loc projectLocation, str projectName) {
     // 4. Duplication
     println("\n--- 4. Duplication ---");
     int dupLines = calculateDuplication(javaFiles);
-    duplicationRank = computeRank(totalCodeLines);
-    println("Duplicated Lines    : <dupLines> / <totalCodeLines> LOC");
+    duplicationRank = computeRank(consideredLines);
+    println("Duplicated Lines    : <dupLines> / <consideredLines> LOC");
     println("Duplication Percent : <round(duplicationPercent * 100.0) / 100.0>%");
     println("Duplication Rank    : <maintainabilitySymbol(duplicationRank)>");
 

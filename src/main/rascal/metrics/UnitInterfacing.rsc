@@ -23,7 +23,7 @@ public str riskProfileUI(int params) {
 }
 
 public int getUnitInterfaceRank() {
-    map[str, int] percentages = calculatePercentages(riskCountsUI);
+    map[str, real] percentages = calculateExactPercentages(riskCountsUI);
     return calculateProjectRiskRank(
         percentages["moderate"],
         percentages["high"],

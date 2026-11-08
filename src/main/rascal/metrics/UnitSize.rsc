@@ -22,7 +22,7 @@ public str riskProfileUnitSize(int locs) {
 }
 
 public int getUnitSizeRank() {
-    map[str, int] percentages = calculatePercentages(riskCountsUS);
+    map[str, real] percentages = calculateExactPercentages(riskLocUS);
     return calculateProjectRiskRank(
         percentages["moderate"],
         percentages["high"],
@@ -50,7 +50,7 @@ public void calculateUnitSizes(list[Declaration] asts) {
     riskCountsUS = resetCounts();
     riskLocUS    = resetCounts();
 
-    visit(asts) {
+    top-down-break visit(asts) {
         case \method(_, _, _, _, _, _, Statement impl): {
             int lines = getUnitLOC(impl);
             str risk = riskProfileUnitSize(lines);

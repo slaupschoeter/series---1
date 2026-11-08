@@ -29,6 +29,10 @@ public list[loc] getJavaFiles(loc projectLocation) {
     return sort([f | f <- files(model.containment), isCompilationUnit(f)]);
 }
 
+// Number of double quotes, not counting escaped quotes (\") or the character literal '"'.
+private int countQuotes(str s) =
+    size(findAll(replaceAll(replaceAll(replaceAll(s, "\\\\", ""), "\\\"", ""), "\'\"\'", ""), "\""));
+
 // Strip comments from a sequence of lines and classify each line into code, comment, or blank.
 // Correctly handles multi-line block comments (/* ... */), inline block comments, and single-line comments (//).
 public tuple[list[str] codeLines, int code, int comment, int blank, int total] classifyLines(list[str] lines) {
@@ -65,7 +69,7 @@ public tuple[list[str] codeLines, int code, int comment, int blank, int total] c
         while (contains(t, "/*")) {
             int openIdx = findFirst(t, "/*");
             str before = substring(t, 0, openIdx);
-            if (findFirst(before, "//") != -1 || size(findAll(before, "\"")) % 2 == 1) {
+            if (findFirst(before, "//") != -1 || countQuotes(before) % 2 == 1) {
                 break;
             }
             str afterOpen = substring(t, openIdx + 2);
@@ -88,7 +92,7 @@ public tuple[list[str] codeLines, int code, int comment, int blank, int total] c
         int slashIdx = findFirst(t, "//");
         if (slashIdx != -1) {
             str beforeSlash = substring(t, 0, slashIdx);
-            if (size(findAll(beforeSlash, "\"")) % 2 == 0) {
+            if (countQuotes(beforeSlash) % 2 == 0) {
                 t = trim(beforeSlash);
             }
         }
@@ -110,7 +114,7 @@ public list[str] extractCleanCodeLines(loc location) {
 
 // SIG Risk Threshold evaluation (used by Unit Size, Unit Complexity, and Unit Interfacing)
 // Score scale: 2 ("++"), 1 ("+"), 0 ("o"), -1 ("-"), -2 ("--")
-public int calculateProjectRiskRank(int moderatePct, int highPct, int veryHighPct) {
+public int calculateProjectRiskRank(num moderatePct, num highPct, num veryHighPct) {
     if (moderatePct <= 25 && highPct == 0 && veryHighPct == 0)
         return 2;
     if (moderatePct <= 30 && highPct <= 5 && veryHighPct == 0)
@@ -143,6 +147,12 @@ public map[str, int] calculatePercentages(map[str, int] riskCounts) {
         "high"     : highPct,
         "veryHigh" : veryHighPct
     );
+}
+
+// Unrounded percentages for ranking: rounding first would turn 0.4% very high code into 0%.
+public map[str, real] calculateExactPercentages(map[str, int] riskCounts) {
+    int total = totalRiskUnits(riskCounts);
+    return (r : (total == 0 ? 0.0 : riskCounts[r] * 100.0 / total) | r <- riskCounts);
 }
 
 public map[str, int] resetCounts() {
