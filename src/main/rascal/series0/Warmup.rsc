@@ -6,7 +6,6 @@ import IO;
 import List;
 import Map;
 import Set;
-import Tuple;
 import String;
 
 public list[Declaration] getASTs(loc projectLocation) {
@@ -35,9 +34,10 @@ public int getNumberOfForLoops(list[Declaration] asts) {
 
 public tuple[int freq, list[str] names] mostOccurringVariables(list[Declaration] asts) {
     map[str, int] counts = ();
+    // A variable's name is an \id(str) expression, not a plain string.
     visit(asts) {
-        case \variable(str name, _):       counts[name] ? 0 += 1;
-        case \variable(str name, _, _):    counts[name] ? 0 += 1;
+        case \variable(\id(str name), _):       counts[name] ? 0 += 1;
+        case \variable(\id(str name), _, _):    counts[name] ? 0 += 1;
     }
     int maxFreq = counts == () ? 0 : max(range(counts));
     return <maxFreq, sort([k | str k <- counts, counts[k] == maxFreq])>;
