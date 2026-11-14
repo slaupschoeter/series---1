@@ -28,8 +28,8 @@
   <dependencies>
     <dependency>
       <groupId>org.rascalmpl</groupId>
-      <artifactId>rascal</artifactId>
-      <version>0.40.17</version>
+      <artifactId>java-air</artifactId>
+      <version>1.0.3</version>
     </dependency>
   </dependencies>
 

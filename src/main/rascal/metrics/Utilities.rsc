@@ -6,27 +6,27 @@ import Set;
 import String;
 import Map;
 import util::Math;
+import util::FileSystem;
 
 import lang::java::m3::Core;
 import lang::java::m3::AST;
 
 // Load both M3 file locations and ASTs in a single pass to avoid parsing the project twice
 public tuple[list[loc] files, list[Declaration] asts] loadProjectData(loc projectLocation) {
-    M3 model = createM3FromMavenProject(projectLocation);
-    list[loc] javaFiles = sort([f | f <- files(model.containment), isCompilationUnit(f)]);
-    list[Declaration] asts = [createAstFromFile(f, true) | f <- javaFiles];
-    return <javaFiles, asts>;
+    loc resolvedProject = resolveLocation(projectLocation);
+    list[loc] javaFiles = sort([resolveLocation(f) | loc f <- find(resolvedProject, "java"), isFile(f)]);
+    set[Declaration] astSet = createAstsFromDirectory(resolvedProject, false);
+    return <javaFiles, toList(astSet)>;
 }
 
 public list[Declaration] getASTs(loc projectLocation) {
-    M3 model = createM3FromMavenProject(projectLocation);
-    return [createAstFromFile(f, true)
-            | f <- files(model.containment), isCompilationUnit(f)];
+    loc resolvedProject = resolveLocation(projectLocation);
+    return toList(createAstsFromDirectory(resolvedProject, false));
 }
 
 public list[loc] getJavaFiles(loc projectLocation) {
-    M3 model = createM3FromMavenProject(projectLocation);
-    return sort([f | f <- files(model.containment), isCompilationUnit(f)]);
+    loc resolvedProject = resolveLocation(projectLocation);
+    return sort([resolveLocation(f) | loc f <- find(resolvedProject, "java"), isFile(f)]);
 }
 
 // Number of double quotes, not counting escaped quotes (\") or the character literal '"'.

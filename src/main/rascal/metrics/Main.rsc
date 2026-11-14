@@ -17,9 +17,6 @@ import util::Benchmark;
 import lang::java::m3::Core;
 import lang::java::m3::AST;
 
-public loc smallsqlLocation = |cwd:///smallsql0.21_src|;
-public loc hsqlLocation     = |cwd:///hsqldb-2.3.1|;
-
 // Compute SIG Maintainability sub-characteristics (ISO/IEC 9126 mapping):
 // - Analysability:  Volume, Duplication, Unit Size
 // - Changeability:  Unit Complexity, Duplication
@@ -39,10 +36,15 @@ public map[str, int] computeMaintainability(int volRank, int dupRank, int unitSi
     );
 }
 
-public void analyzeProject(loc projectLocation, str projectName) {
+// Analyze any project folder inside the workspace by passing just its folder name, e.g.:
+//   analyzeProject("tiny-project");
+//   analyzeProject("smallsql0.21_src");
+//   analyzeProject("hsqldb-2.3.1");
+public void analyzeProject(str folderName) {
+    loc projectLocation = |cwd:///| + folderName;
     int startTime = realTime();
     println("============================================================");
-    println("Analyzing Project: <projectName> (<projectLocation>)");
+    println("Analyzing Project: <folderName> (<projectLocation>)");
     println("============================================================");
 
     tuple[list[loc] files, list[Declaration] asts] projectData = loadProjectData(projectLocation);
@@ -62,7 +64,7 @@ public void analyzeProject(loc projectLocation, str projectName) {
     println("\n--- 2. Unit Size ---");
     calculateUnitSizes(asts);
     map[str, int] usMetrics = getUnitSizeMetrics();
-    map[str, int] usProfile = getUnitSizeLocRiskProfile();
+    map[str, int] usProfile = getUnitSizeRiskProfile();
     int usRank = getUnitSizeRank();
     int totalUnits = totalRiskUnits(usMetrics);
     println("Total Concrete Units: <totalUnits>");
@@ -102,7 +104,7 @@ public void analyzeProject(loc projectLocation, str projectName) {
     map[str, int] maint = computeMaintainability(volumeRank, duplicationRank, usRank, ccRank);
     int elapsedMs = realTime() - startTime;
 
-    println("\n--- SIG Maintainability Ratings (<projectName>) ---");
+    println("\n--- SIG Maintainability Ratings (<folderName>) ---");
     println("Analysability          : <maintainabilitySymbol(maint["analysability"])>");
     println("Changeability          : <maintainabilitySymbol(maint["changeability"])>");
     println("Testability            : <maintainabilitySymbol(maint["testability"])>");
@@ -111,24 +113,12 @@ public void analyzeProject(loc projectLocation, str projectName) {
     println("============================================================\n");
 }
 
-public void runSmallSQL() {
-    analyzeProject(smallsqlLocation, "SmallSQL (0.21)");
-}
-
-public void runHSQLDB() {
-    analyzeProject(hsqlLocation, "HSQLDB (2.3.1)");
-}
-
-public int main(list[str] args = []) {
-    println("Starting SIG Maintainability Model Analysis...\n");
-    if ("smallsql" in args) {
-        runSmallSQL();
-    } else if ("hsqldb" in args) {
-        runHSQLDB();
+public int main(str project = "") {
+    if (project != "") {
+        analyzeProject(project);
     } else {
-        runSmallSQL();
-        runHSQLDB();
+        analyzeProject("smallsql0.21_src");
+        analyzeProject("hsqldb-2.3.1");
     }
-    println("Completed SIG Maintainability Model Analysis.");
     return 0;
 }
