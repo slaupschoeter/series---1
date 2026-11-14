@@ -11,7 +11,17 @@ import util::FileSystem;
 import lang::java::m3::Core;
 import lang::java::m3::AST;
 
-// Load both M3 file locations and ASTs in a single pass to avoid parsing the project twice
+// Find a project folder by name: first in the working directory, then in its parent.
+// Covers both layouts: Java projects inside this repo, or next to it.
+public loc findProject(str folderName) {
+    loc cwd = resolveLocation(|cwd:///|);
+    for (loc dir <- [cwd, cwd.parent], isDirectory(dir + folderName)) {
+        return dir + folderName;
+    }
+    throw "Project folder \'<folderName>\' not found in <cwd> or <cwd.parent>";
+}
+
+// Load the .java file locations and their ASTs
 public tuple[list[loc] files, list[Declaration] asts] loadProjectData(loc projectLocation) {
     loc resolvedProject = resolveLocation(projectLocation);
     list[loc] javaFiles = sort([resolveLocation(f) | loc f <- find(resolvedProject, "java"), isFile(f)]);

@@ -46,7 +46,7 @@ public alias BenchmarkResult = tuple[
 ];
 
 public BenchmarkResult benchmarkProject(str folderName, int runs = 1) {
-    loc projectLocation = |cwd:///| + folderName;
+    loc projectLocation = findProject(folderName);
     int actualRuns = runs < 1 ? 1 : runs;
 
     int sumLoad  = 0;
@@ -136,7 +136,13 @@ public void runBenchmark(list[str] projects = defaultBenchmarkProjects, int runs
     list[BenchmarkResult] results = [];
     for (str proj <- projects) {
         println("Benchmarking <proj>...");
-        BenchmarkResult res = benchmarkProject(proj, runs = runs);
+        BenchmarkResult res;
+        try {
+            res = benchmarkProject(proj, runs = runs);
+        } catch str missing: {
+            println("  - Skipped: <missing>\n");
+            continue;
+        }
         results += [res];
         println("  - Done: <res.files> files, <res.locCode> LOC, <res.units> units in <res.totalMs> ms (Overall Rank: <res.overallRank>)\n");
     }

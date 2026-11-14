@@ -13,6 +13,8 @@ import lang::java::m3::Core;
 import lang::java::m3::AST;
 
 private map[str, int] riskCountsCC = resetCounts();
+// Lines of code per risk category: the SIG risk profile is LOC-weighted (Heitlager et al. 2007, Sec. V-C).
+private map[str, int] riskLocCC    = resetCounts();
 
 public str riskProfileCC(int cc) {
     if (cc <= 10) return "low";
@@ -22,7 +24,7 @@ public str riskProfileCC(int cc) {
 }
 
 public int getUnitComplexityRank() {
-    map[str, int] percentages = getUnitComplexityRiskProfile();
+    map[str, real] percentages = calculateExactPercentages(riskLocCC);
     return calculateProjectRiskRank(
         percentages["moderate"],
         percentages["high"],
@@ -30,8 +32,9 @@ public int getUnitComplexityRank() {
     );
 }
 
+// Percentage of unit LOC in each risk category (rounded, for printing only).
 public map[str, int] getUnitComplexityRiskProfile() {
-    return calculatePercentages(riskCountsCC);
+    return calculatePercentages(riskLocCC);
 }
 
 public map[str, int] getUnitComplexityMetrics() {
@@ -70,17 +73,21 @@ public int getComplexity(Statement impl) {
 
 public void calculateCC(list[Declaration] asts) {
     riskCountsCC = resetCounts();
+    riskLocCC    = resetCounts();
 
-    visit(asts) {
+    // top-down-break: same unit definition as calculateUnitSizes.
+    top-down-break visit(asts) {
         case \method(_, _, _, _, _, _, Statement impl): {
             int cc = getComplexity(impl);
             str risk = riskProfileCC(cc);
             riskCountsCC[risk] += 1;
+            riskLocCC[risk] += getUnitLOC(impl);
         }
         case \constructor(_, _, _, _, Statement impl): {
             int cc = getComplexity(impl);
             str risk = riskProfileCC(cc);
             riskCountsCC[risk] += 1;
+            riskLocCC[risk] += getUnitLOC(impl);
         }
     }
 }

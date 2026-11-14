@@ -41,7 +41,7 @@ public map[str, int] computeMaintainability(int volRank, int dupRank, int unitSi
 //   analyzeProject("smallsql0.21_src");
 //   analyzeProject("hsqldb-2.3.1");
 public void analyzeProject(str folderName) {
-    loc projectLocation = |cwd:///| + folderName;
+    loc projectLocation = findProject(folderName);
     int startTime = realTime();
     println("============================================================");
     println("Analyzing Project: <folderName> (<projectLocation>)");
@@ -69,7 +69,7 @@ public void analyzeProject(str folderName) {
     int totalUnits = totalRiskUnits(usMetrics);
     println("Total Concrete Units: <totalUnits>");
     println("Unit Size Counts    : low: <usMetrics["low"]>, moderate: <usMetrics["moderate"]>, high: <usMetrics["high"]>, very high: <usMetrics["veryHigh"]>");
-    println("Unit Size Profile   : low: <usProfile["low"]>%, moderate: <usProfile["moderate"]>%, high: <usProfile["high"]>%, very high: <usProfile["veryHigh"]>%");
+    println("Unit Size Profile   : (% of unit LOC) low: <usProfile["low"]>%, moderate: <usProfile["moderate"]>%, high: <usProfile["high"]>%, very high: <usProfile["veryHigh"]>%");
     println("Unit Size Rank      : <maintainabilitySymbol(usRank)>");
 
     // 3. Unit Complexity
@@ -79,7 +79,7 @@ public void analyzeProject(str folderName) {
     map[str, int] ccProfile = getUnitComplexityRiskProfile();
     int ccRank = getUnitComplexityRank();
     println("Complexity Counts   : low: <ccMetrics["low"]>, moderate: <ccMetrics["moderate"]>, high: <ccMetrics["high"]>, very high: <ccMetrics["veryHigh"]>");
-    println("Complexity Profile  : low: <ccProfile["low"]>%, moderate: <ccProfile["moderate"]>%, high: <ccProfile["high"]>%, very high: <ccProfile["veryHigh"]>%");
+    println("Complexity Profile  : (% of unit LOC) low: <ccProfile["low"]>%, moderate: <ccProfile["moderate"]>%, high: <ccProfile["high"]>%, very high: <ccProfile["veryHigh"]>%");
     println("Unit Complexity Rank: <maintainabilitySymbol(ccRank)>");
 
     // 4. Duplication
