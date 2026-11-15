@@ -37,7 +37,6 @@ private map[str, int] mergeCounts(map[str, int] a, map[str, int] b) {
     );
 }
 
-// SIG Java Volume thresholds (in KLOC: 0-66 -> ++, 66-246 -> +, 246-665 -> o, 665-1310 -> -, >1310 -> --)
 public int calculateVolumeRank(int linesOfCode) {
     if (linesOfCode <= 66000)   return 2;
     if (linesOfCode <= 246000)  return 1;

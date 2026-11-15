@@ -12,6 +12,7 @@ import lang::java::m3::Core;
 import lang::java::m3::AST;
 
 private map[str, int] riskCountsUS = resetCounts();
+private map[str, int] riskLocUS    = resetCounts();
 
 public str riskProfileUnitSize(int locs) {
     if (locs <= 20)  return "low";
@@ -21,7 +22,7 @@ public str riskProfileUnitSize(int locs) {
 }
 
 public int getUnitSizeRank() {
-    map[str, int] percentages = getUnitSizeRiskProfile();
+    map[str, real] percentages = calculateExactPercentages(riskLocUS);
     return calculateProjectRiskRank(
         percentages["moderate"],
         percentages["high"],
@@ -30,7 +31,7 @@ public int getUnitSizeRank() {
 }
 
 public map[str, int] getUnitSizeRiskProfile() {
-    return calculatePercentages(riskCountsUS);
+    return calculatePercentages(riskLocUS);
 }
 
 public map[str, int] getUnitSizeMetrics() {
@@ -43,17 +44,20 @@ public int getUnitLOC(Statement impl) {
 
 public void calculateUnitSizes(list[Declaration] asts) {
     riskCountsUS = resetCounts();
+    riskLocUS    = resetCounts();
 
-    visit(asts) {
+    top-down-break visit(asts) {
         case \method(_, _, _, _, _, _, Statement impl): {
             int lines = getUnitLOC(impl);
             str risk = riskProfileUnitSize(lines);
             riskCountsUS[risk] += 1;
+            riskLocUS[risk] += lines;
         }
         case \constructor(_, _, _, _, Statement impl): {
             int lines = getUnitLOC(impl);
             str risk = riskProfileUnitSize(lines);
             riskCountsUS[risk] += 1;
+            riskLocUS[risk] += lines;
         }
     }
 }

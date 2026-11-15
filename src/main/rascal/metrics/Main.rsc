@@ -17,11 +17,6 @@ import util::Benchmark;
 import lang::java::m3::Core;
 import lang::java::m3::AST;
 
-// Compute SIG Maintainability sub-characteristics (ISO/IEC 9126 mapping):
-// - Analysability:  Volume, Duplication, Unit Size
-// - Changeability:  Unit Complexity, Duplication
-// - Testability:    Unit Complexity, Unit Size
-// - Maintainability: Average of Analysability, Changeability, and Testability
 public map[str, int] computeMaintainability(int volRank, int dupRank, int unitSizeRank, int unitCompRank) {
     int analysability = round(toReal(volRank + dupRank + unitSizeRank) / 3.0);
     int changeability = round(toReal(unitCompRank + dupRank) / 2.0);
@@ -36,12 +31,8 @@ public map[str, int] computeMaintainability(int volRank, int dupRank, int unitSi
     );
 }
 
-// Analyze any project folder inside the workspace by passing just its folder name, e.g.:
-//   analyzeProject("tiny-project");
-//   analyzeProject("smallsql0.21_src");
-//   analyzeProject("hsqldb-2.3.1");
 public void analyzeProject(str folderName) {
-    loc projectLocation = |cwd:///| + folderName;
+    loc projectLocation = findProject(folderName);
     int startTime = realTime();
     println("============================================================");
     println("Analyzing Project: <folderName> (<projectLocation>)");
@@ -52,7 +43,6 @@ public void analyzeProject(str folderName) {
     list[Declaration] asts = projectData.asts;
     println("Loaded <size(javaFiles)> Java compilation units.");
 
-    // 1. Volume
     println("\n--- 1. Volume ---");
     map[str, int] volResults = computeVolume(javaFiles);
     int totalCodeLines = volResults["code"];
@@ -60,7 +50,6 @@ public void analyzeProject(str folderName) {
     println("Lines of Code (LOC) : <totalCodeLines> (Comments: <volResults["comment"]>, Blank: <volResults["blank"]>, Total: <volResults["total"]>)");
     println("Volume Rank         : <maintainabilitySymbol(volumeRank)>");
 
-    // 2. Unit Size
     println("\n--- 2. Unit Size ---");
     calculateUnitSizes(asts);
     map[str, int] usMetrics = getUnitSizeMetrics();
@@ -69,20 +58,18 @@ public void analyzeProject(str folderName) {
     int totalUnits = totalRiskUnits(usMetrics);
     println("Total Concrete Units: <totalUnits>");
     println("Unit Size Counts    : low: <usMetrics["low"]>, moderate: <usMetrics["moderate"]>, high: <usMetrics["high"]>, very high: <usMetrics["veryHigh"]>");
-    println("Unit Size Profile   : low: <usProfile["low"]>%, moderate: <usProfile["moderate"]>%, high: <usProfile["high"]>%, very high: <usProfile["veryHigh"]>%");
+    println("Unit Size Profile   : (% of unit LOC) low: <usProfile["low"]>%, moderate: <usProfile["moderate"]>%, high: <usProfile["high"]>%, very high: <usProfile["veryHigh"]>%");
     println("Unit Size Rank      : <maintainabilitySymbol(usRank)>");
 
-    // 3. Unit Complexity
     println("\n--- 3. Unit Complexity ---");
     calculateCC(asts);
     map[str, int] ccMetrics = getUnitComplexityMetrics();
     map[str, int] ccProfile = getUnitComplexityRiskProfile();
     int ccRank = getUnitComplexityRank();
     println("Complexity Counts   : low: <ccMetrics["low"]>, moderate: <ccMetrics["moderate"]>, high: <ccMetrics["high"]>, very high: <ccMetrics["veryHigh"]>");
-    println("Complexity Profile  : low: <ccProfile["low"]>%, moderate: <ccProfile["moderate"]>%, high: <ccProfile["high"]>%, very high: <ccProfile["veryHigh"]>%");
+    println("Complexity Profile  : (% of unit LOC) low: <ccProfile["low"]>%, moderate: <ccProfile["moderate"]>%, high: <ccProfile["high"]>%, very high: <ccProfile["veryHigh"]>%");
     println("Unit Complexity Rank: <maintainabilitySymbol(ccRank)>");
 
-    // 4. Duplication
     println("\n--- 4. Duplication ---");
     int dupLines = calculateDuplication(javaFiles);
     duplicationRank = computeRank(consideredLines);
@@ -90,7 +77,6 @@ public void analyzeProject(str folderName) {
     println("Duplication Percent : <round(duplicationPercent * 100.0) / 100.0>%");
     println("Duplication Rank    : <maintainabilitySymbol(duplicationRank)>");
 
-    // 5. Bonus Metric: Unit Interfacing
     println("\n--- 5. Unit Interfacing (Bonus Metric) ---");
     calculateUI(asts);
     map[str, int] uiMetrics = getUnitInterfaceMetrics();
@@ -100,7 +86,6 @@ public void analyzeProject(str folderName) {
     println("Interfacing Profile : low: <uiProfile["low"]>%, moderate: <uiProfile["moderate"]>%, high: <uiProfile["high"]>%, very high: <uiProfile["veryHigh"]>%");
     println("Unit Interface Rank : <maintainabilitySymbol(uiRank)>");
 
-    // 6. Maintainability Aggregation
     map[str, int] maint = computeMaintainability(volumeRank, duplicationRank, usRank, ccRank);
     int elapsedMs = realTime() - startTime;
 

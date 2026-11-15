@@ -13,8 +13,6 @@ import lang::java::m3::AST;
 
 private map[str, int] riskCountsUI = resetCounts();
 
-// SIG Unit Interfacing thresholds (number of parameters per unit):
-// <= 2: low, 3-4: moderate, 5-6: high, >= 7: veryHigh
 public str riskProfileUI(int params) {
     if (params <= 2) return "low";
     if (params <= 4) return "moderate";

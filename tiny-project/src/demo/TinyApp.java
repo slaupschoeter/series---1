@@ -5,7 +5,7 @@ package demo;
    spanning two lines (2 comment lines) */
 public class TinyApp {
 
-    // Method A: 2 parameters, 3 decision points (if, &&, for) -> CC = 4
+    // Method A CC = 4
     public int methodA(int a, int b) {
         int sum = 0;
         int step = 1;
@@ -21,7 +21,7 @@ public class TinyApp {
         return sum;
     }
 
-    // Method B: 3 parameters, 1 decision point (while) -> CC = 2
+    // Method B CC = 2
     public int methodB(int x, int y, int z) {
         int sum = 0;
         int step = 1;

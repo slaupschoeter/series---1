@@ -21,9 +21,6 @@ private bool skipHeaderLine(str cleanLine) =
        startsWith(cleanLine, "import ")
     || startsWith(cleanLine, "package ");
 
-// Compute duplicated lines across a list of clean code line sequences (one list[str] per file).
-// A line (fileIdx, lineIdx) is counted as duplicated if it belongs to at least one contiguous
-// block of 6 clean code lines that occurs more than once across the codebase.
 public int calculateDuplicationFromLines(list[list[str]] fileLinesList) {
     consideredLines = 0;
     if (isEmpty(fileLinesList)) {
@@ -31,7 +28,6 @@ public int calculateDuplicationFromLines(list[list[str]] fileLinesList) {
         return 0;
     }
 
-    // Map each 6-line block signature (joined by newline) to the list of <fileIdx, startLineIdx> occurrences
     map[str, list[tuple[int fileIdx, int startIdx]]] blockOccurrences = ();
 
     for (int fIdx <- [0 .. size(fileLinesList)]) {
@@ -51,8 +47,6 @@ public int calculateDuplicationFromLines(list[list[str]] fileLinesList) {
         }
     }
 
-    // Collect every unique (fileIdx, lineIdx) coordinate that is part of a duplicated 6-line block.
-    // Using a set automatically merges overlapping 6-line blocks without double-counting lines.
     set[tuple[int fileIdx, int lineIdx]] duplicatedLineCoords = {
         <occ.fileIdx, occ.startIdx + offset>
         | str blk <- domain(blockOccurrences),
@@ -70,7 +64,6 @@ public int calculateDuplication(list[loc] javaFiles) {
     return calculateDuplicationFromLines(allFileCodeLines);
 }
 
-// SIG Duplication thresholds: 0-3% -> ++, 3-5% -> +, 5-10% -> o, 10-20% -> -, >20% -> --
 public int calculateDuplicationRank(real dupPct) {
     if (dupPct <= 3.0)  return 2;
     if (dupPct <= 5.0)  return 1;

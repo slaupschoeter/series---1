@@ -13,7 +13,6 @@ import Map;
 import IO;
 import lang::java::m3::AST;
 
-// 1. Test comment & blank line classification
 test bool testClassifyLinesHandlesCommentsAndStrings() {
     list[str] sample = [
         "package demo;",
@@ -30,7 +29,6 @@ test bool testClassifyLinesHandlesCommentsAndStrings() {
     return res.code == 5 && res.comment == 3 && res.blank == 1 && res.total == 9;
 }
 
-// 2. Test Volume SIG Rank thresholds
 test bool testVolumeRankThresholds() {
     return calculateVolumeRank(24000)   == 2
         && calculateVolumeRank(66000)   == 2
@@ -41,7 +39,6 @@ test bool testVolumeRankThresholds() {
         && calculateVolumeRank(1500000) == -2;
 }
 
-// 3. Test Unit Size & Complexity Risk Profile Rank thresholds
 test bool testProjectRiskRankThresholds() {
     return calculateProjectRiskRank(20, 0, 0)  == 2   // ++
         && calculateProjectRiskRank(28, 4, 0)  == 1   // +
@@ -50,11 +47,9 @@ test bool testProjectRiskRankThresholds() {
         && calculateProjectRiskRank(20, 0, 6)  == -2; // --
 }
 
-// 4. Test Cyclomatic Complexity on synthetic AST statements
 test bool testCyclomaticComplexityCalculation() {
     Expression cond = \number("1");
     Statement emptyStmt = \empty();
-    // Base method with an if-else and a while loop -> CC = 1 + 1 + 1 = 3
     Statement body = \block([
         \if(cond, emptyStmt, emptyStmt),
         \while(cond, emptyStmt)
@@ -62,18 +57,13 @@ test bool testCyclomaticComplexityCalculation() {
     return getComplexity(body) == 3;
 }
 
-// 5. Test Duplication detection (including overlapping 7-line clone)
 test bool testDuplicationDetectionAndOverlap() {
     list[str] block7 = ["a=1;", "b=2;", "c=3;", "d=4;", "e=5;", "f=6;", "g=7;"];
     list[str] unique3 = ["x=1;", "y=2;", "z=3;"];
-    // File 1 has 7 lines (block7) + 3 unique lines = 10 lines
-    // File 2 has the exact same 7 lines (block7) = 7 lines
-    // Total duplicated lines across both files should be 7 + 7 = 14 lines
     int dupLines = calculateDuplicationFromLines([block7 + unique3, block7]);
     return dupLines == 14;
 }
 
-// 6. Test Duplication SIG Rank thresholds
 test bool testDuplicationRankThresholds() {
     return calculateDuplicationRank(2.5)  == 2
         && calculateDuplicationRank(4.5)  == 1
@@ -82,13 +72,7 @@ test bool testDuplicationRankThresholds() {
         && calculateDuplicationRank(25.0) == -2;
 }
 
-// 7. Test Maintainability aggregation
 test bool testMaintainabilityAggregation() {
-    // Volume: ++ (2), Duplication: + (1), UnitSize: + (1), UnitComplexity: + (1)
-    // Analysability = round((2+1+1)/3.0) = 1 (+)
-    // Changeability = round((1+1)/2.0)   = 1 (+)
-    // Testability   = round((1+1)/2.0)   = 1 (+)
-    // Overall       = round((1+1+1)/3.0) = 1 (+)
     map[str, int] res = computeMaintainability(2, 1, 1, 1);
     return res["analysability"] == 1
         && res["changeability"] == 1

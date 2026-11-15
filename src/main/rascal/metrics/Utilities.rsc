@@ -11,7 +11,14 @@ import util::FileSystem;
 import lang::java::m3::Core;
 import lang::java::m3::AST;
 
-// Load both M3 file locations and ASTs in a single pass to avoid parsing the project twice
+public loc findProject(str folderName) {
+    loc cwd = resolveLocation(|cwd:///|);
+    for (loc dir <- [cwd, cwd.parent], isDirectory(dir + folderName)) {
+        return dir + folderName;
+    }
+    throw "Project folder \'<folderName>\' not found in <cwd> or <cwd.parent>";
+}
+
 public tuple[list[loc] files, list[Declaration] asts] loadProjectData(loc projectLocation) {
     loc resolvedProject = resolveLocation(projectLocation);
     list[loc] javaFiles = sort([resolveLocation(f) | loc f <- find(resolvedProject, "java"), isFile(f)]);
@@ -29,12 +36,9 @@ public list[loc] getJavaFiles(loc projectLocation) {
     return sort([resolveLocation(f) | loc f <- find(resolvedProject, "java"), isFile(f)]);
 }
 
-// Number of double quotes, not counting escaped quotes (\") or the character literal '"'.
 private int countQuotes(str s) =
     size(findAll(replaceAll(replaceAll(replaceAll(s, "\\\\", ""), "\\\"", ""), "\'\"\'", ""), "\""));
 
-// Strip comments from a sequence of lines and classify each line into code, comment, or blank.
-// Correctly handles multi-line block comments (/* ... */), inline block comments, and single-line comments (//).
 public tuple[list[str] codeLines, int code, int comment, int blank, int total] classifyLines(list[str] lines) {
     list[str] cleanCodeLines = [];
     int code = 0;
@@ -65,7 +69,6 @@ public tuple[list[str] codeLines, int code, int comment, int blank, int total] c
             }
         }
 
-        // Handle inline or multi-line /* ... */ comments
         while (contains(t, "/*")) {
             int openIdx = findFirst(t, "/*");
             str before = substring(t, 0, openIdx);
@@ -88,7 +91,6 @@ public tuple[list[str] codeLines, int code, int comment, int blank, int total] c
             continue;
         }
 
-        // Strip trailing // comment if not inside a string literal
         int slashIdx = findFirst(t, "//");
         if (slashIdx != -1) {
             str beforeSlash = substring(t, 0, slashIdx);
@@ -112,8 +114,6 @@ public list[str] extractCleanCodeLines(loc location) {
     return classifyLines(readFileLines(location)).codeLines;
 }
 
-// SIG Risk Threshold evaluation (used by Unit Size, Unit Complexity, and Unit Interfacing)
-// Score scale: 2 ("++"), 1 ("+"), 0 ("o"), -1 ("-"), -2 ("--")
 public int calculateProjectRiskRank(num moderatePct, num highPct, num veryHighPct) {
     if (moderatePct <= 25 && highPct == 0 && veryHighPct == 0)
         return 2;
@@ -149,7 +149,6 @@ public map[str, int] calculatePercentages(map[str, int] riskCounts) {
     );
 }
 
-// Unrounded percentages for ranking: rounding first would turn 0.4% very high code into 0%.
 public map[str, real] calculateExactPercentages(map[str, int] riskCounts) {
     int total = totalRiskUnits(riskCounts);
     return (r : (total == 0 ? 0.0 : riskCounts[r] * 100.0 / total) | r <- riskCounts);
