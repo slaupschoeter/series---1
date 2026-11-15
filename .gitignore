@@ -1,0 +1,9 @@
+# Maven / Rascal build output
+target/
+
+# External Java benchmark projects (do not include in submission zip/repo)
+smallsql0.21_src/
+hsqldb-2.3.1/
+commons-io-2.15.1/
+joda-time-2.12.7/
+*.zip
